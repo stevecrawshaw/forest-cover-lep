@@ -2,7 +2,10 @@
   "permissions": {
     "allow": [
       "WebFetch(domain:services2.arcgis.com)",
-      "WebFetch(domain:data-forestry.opendata.arcgis.com)"
+      "WebFetch(domain:data-forestry.opendata.arcgis.com)",
+      "Bash(python3 -c \"import dbfread; t = dbfread.DBF\\('C:/Users/steve.crawshaw/projects/forest-cover-lep/data/raw/National_Forest_Inventory_England_2019/National_Forest_Inventory_England_2019.dbf'\\); print\\([f.name for f in t.fields]\\)\")",
+      "Bash(Rscript:*)",
+      "Bash(ls:*)"
     ]
   }
 }

@@ -1,0 +1,28 @@
+task: incorporate the historic data from shapefiles in the subfolders of data/raw to augment the time series output generated in @nfi_forest_cover.R. Decide how best to integrate with the existing API based process
+
+output: A csv file with 2 columns: Year, Hectares
+
+data sources:
+
+1. shapefiles in subfolders of data/raw which each contain NFI extent for england for the year in the folder name. Projection is EPSG:27700
+
+2. The LEP boundary as GeoJSON in EPSG:4326 projection in file @lep_boundary_4326.geojson
+
+suggested steps:
+
+1. create function to ingest the shapefile
+2. create function(s) to clip the downloaded data to the lep_boundary and save the clipped datasets to a separate folder for introspection. Use the same naming convention
+3. Calculate area of forest within the LEP for each year and store in a dataframe \ tibble
+4. Validate \ sense check the data. This should not change much, year on year. It is likely to be around 7% of the lep boundary area.
+7. Subject to validation export the data
+
+tech stack:
+
+This is to feed into a regional indicators project which uses R. Do not use python for the data processing, API calls.
+
+1. R 4.5
+2. sf, tidyverse, httr2 packages and other R packages as needed
+3. btw MCP is available for R syntax enquiry
+4. /tidyverse-patterns skill is available, use modern tidyverse idioms
+5. Use roxygen style comments for R functions
+6. Use the purrr library functions for iteration in preference to *apply family of functions and for loops.

@@ -18,6 +18,10 @@ lep_area_ha <- lep_boundary |>
 
 cat(sprintf("LEP area: %.0f ha\n", lep_area_ha))
 
+# LEP boundary in BNG (for efficient shapefile cropping in native CRS)
+lep_27700 <- sf::st_transform(lep_boundary, 27700)
+lep_bbox_27700 <- sf::st_bbox(lep_27700)
+
 # =============================================================================
 # API query functions
 # =============================================================================
@@ -111,6 +115,28 @@ fetch_nfi_year <- function(service_name, bbox, where_clause, max_records) {
   result
 }
 
+#' Read and prepare one year of NFI shapefile data
+#'
+#' Reads a national-extent shapefile, filters to woodland, crops to the
+#' LEP bounding box in BNG (to avoid transforming all of England), then
+#' reprojects to EPSG:4326 to match the API data pipeline.
+#'
+#' @param year Integer. Survey year.
+#' @param shp_path Character. Path to .shp file.
+#' @param lep_bbox_27700 bbox object. LEP bounding box in EPSG:27700.
+#' @return sf object in EPSG:4326, filtered and cropped.
+read_shp_year <- function(year, shp_path, lep_bbox_27700) {
+  cat(sprintf("  Reading shapefile for %d...\n", year))
+
+  features <- sf::st_read(shp_path, quiet = TRUE) |>
+    dplyr::filter(CATEGORY == "Woodland") |>
+    sf::st_crop(lep_bbox_27700) |>
+    sf::st_transform(4326)
+
+  cat(sprintf("  -> %d features after filter + crop\n", nrow(features)))
+  features
+}
+
 # =============================================================================
 # Year configuration
 # =============================================================================
@@ -141,6 +167,35 @@ dir.create("data/raw",     showWarnings = FALSE, recursive = TRUE)
 dir.create("data/clipped", showWarnings = FALSE, recursive = TRUE)
 dir.create("data/output",  showWarnings = FALSE, recursive = TRUE)
 
+# =============================================================================
+# Shapefile configuration (historic years not available via API)
+# =============================================================================
+
+shp_configs <- tibble::tribble(
+  ~year,  ~shp_path,
+  2019L, "data/raw/National_Forest_Inventory_England_2019/National_Forest_Inventory_England_2019.shp",
+  2020L, "data/raw/National_Forest_Inventory_England_2020/National_Forest_Inventory_England_2020.shp",
+  2021L, "data/raw/National_Forest_Inventory_England_2021/National_Forest_Inventory_England_2021.shp"
+)
+
+# =============================================================================
+# Read and crop historic shapefiles
+# =============================================================================
+
+cat("\n--- Reading historic NFI shapefiles ---\n")
+
+shp_data <- purrr::pmap(
+  shp_configs,
+  \(year, shp_path) {
+    read_shp_year(year, shp_path, lep_bbox_27700)
+  }
+)
+names(shp_data) <- as.character(shp_configs$year)
+
+# =============================================================================
+# Download raw API data for each year
+# =============================================================================
+
 cat("\n--- Downloading NFI data ---\n")
 
 raw_data <- purrr::pmap(
@@ -150,7 +205,7 @@ raw_data <- purrr::pmap(
     features <- fetch_nfi_year(service_name, bbox, where_clause, max_records)
 
     out_path <- sprintf("data/raw/nfi_%d_raw.geojson", year)
-    sf::st_write(features, out_path, delete_dsn = TRUE, quiet = TRUE)
+    sf::st_write(features, out_path, append = FALSE, quiet = TRUE)
     cat(sprintf("  Saved: %s\n", out_path))
 
     features
@@ -164,11 +219,14 @@ names(raw_data) <- year_configs$year
 
 cat("\n--- Clipping to LEP boundary ---\n")
 
+# Combine shapefile and API data into a single named list
+all_raw_data <- c(shp_data, raw_data)
+
 # Ensure both are in the same CRS
 lep_4326 <- sf::st_transform(lep_boundary, 4326)
 
 clipped_data <- purrr::imap(
-  raw_data,
+  all_raw_data,
   \(features, year) {
     cat(sprintf("  Clipping year %s...\n", year))
 
@@ -177,7 +235,7 @@ clipped_data <- purrr::imap(
       sf::st_intersection(sf::st_make_valid(lep_4326))
 
     out_path <- sprintf("data/clipped/nfi_%s_clipped.geojson", year)
-    sf::st_write(clipped, out_path, delete_dsn = TRUE, quiet = TRUE)
+    sf::st_write(clipped, out_path, append = FALSE, quiet = TRUE)
     cat(sprintf("  -> %d features | saved: %s\n", nrow(clipped), out_path))
 
     clipped
@@ -229,6 +287,8 @@ area_results |>
 # =============================================================================
 # Export
 # =============================================================================
+
+area_results <- area_results |> dplyr::arrange(Year)
 
 readr::write_csv(area_results, "data/output/forest_cover_lep.csv")
 cat("\nExported: data/output/forest_cover_lep.csv\n")
