@@ -118,7 +118,10 @@ fetch_nfi_year <- function(service_name, bbox, where_clause, max_records) {
 year_configs <- tibble::tribble(
   ~year, ~service_name,                               ~max_records, ~extra_where,
   2022L, "National_Forest_Inventory_England_2022",    1000L,        NA_character_,
-  2023L, "National_Forest_Inventory_GB_2023",         2000L,        "COUNTRY='England'",
+  # NB: service is named "Estate" not "Inventory" for 2023 — FC mislabelling;
+  # dataset page title says "National Forest Inventory England 2023" but the
+  # underlying ArcGIS service name uses "Estate". Schema is identical.
+  2023L, "National_Forest_Estate_England_2023",        2000L,        NA_character_,
   2024L, "National_Forest_Inventory_England_2024",    2000L,        NA_character_
 ) |>
   dplyr::mutate(

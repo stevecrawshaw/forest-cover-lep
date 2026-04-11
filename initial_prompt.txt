@@ -1,0 +1,38 @@
+task: calculate the extent of forest cover from the NFI (national forest inventory) for the West of England (including north somerset) for every year. This area is also referred to as the LEP (local enterprise partnership).
+
+output: A csv file with 2 columns: Year, Hectares
+
+data sources:
+
+1. Forestry commission data portal https://data-forestry.opendata.arcgis.com/search?q=National%20Forest%20Inventory%20England
+
+2. API reference for the 2022 dataset to extract data for the New Forest as geoJSON
+
+https://services2.arcgis.com/mHXjwgl3OARRqqD4/arcgis/rest/services/National_Forest_Inventory_England_2022/FeatureServer/0/query?where=1%3D1&outFields=*&geometry=-1.67%2C%2050.78%2C%20-1.38%2C%2050.95&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outSR=4326&f=json
+
+3. FeatureService API docs
+
+https://developers.arcgis.com/rest/services-reference/enterprise/query-feature-service-layer/
+
+4. The LEP boundary as GeoJSON in EPSG:4326 projection in file @lep_boundary_4326.geojson
+
+suggested steps:
+
+1. Determine and confirm with user the datasets required and URL's
+2. read API reference to understand syntax, pagination requirements and spatial projections handling
+3. construct API calls to download initial datasets, clipped to a bounding box for the LEP area (derived from the lep_boundary_4326.geojson) - handle pagination and creation of geojson files for each year's extent of NFI within the LEP
+4. create function(s) to clip the downloaded data to the lep_boundary and save the clipped datasets to a separate folder for introspection.
+5. Calculate area of forest within the LEP for each year and store in a dataframe \ tibble
+6. Validate \ sense check the data. This should not change much, year on year. It is likely to be 11 - 15 % of the lep boundary area.
+7. Subject to validation export the data
+
+tech stack:
+
+This is to feed into a regional indicators project which uses R. Do not use python for the data processing, API calls.
+
+1. R 4.5
+2. sf, tidyverse, httr2 packages and other R packages as needed
+3. btw MCP is available for R syntax enquiry
+4. /tidyverse-patterns skill is available, use modern tidyverse idioms
+5. Use roxygen style comments for R functions
+6. Use the purrr library functions for iteration in preference to *apply fgamily of functions and for loops.

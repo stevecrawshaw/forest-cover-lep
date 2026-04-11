@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:services2.arcgis.com)",
+      "WebFetch(domain:data-forestry.opendata.arcgis.com)"
+    ]
+  }
+}

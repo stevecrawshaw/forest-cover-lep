@@ -53,8 +53,10 @@ Service names queried:
 | Year | Service |
 |------|---------|
 | 2022 | `National_Forest_Inventory_England_2022` |
-| 2023 | `National_Forest_Inventory_GB_2023` (filtered to `COUNTRY='England'`) |
+| 2023 | `National_Forest_Estate_England_2023` ¹ |
 | 2024 | `National_Forest_Inventory_England_2024` |
+
+¹ The 2023 dataset page is titled "National Forest Inventory England 2023" but the underlying ArcGIS service name uses "Estate" rather than "Inventory" — a Forestry Commission inconsistency. The schema and `CATEGORY` field are identical to the other years.
 
 ## Directory Structure
 
