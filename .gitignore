@@ -47,3 +47,8 @@ po/*~
 
 # RStudio Connect folder
 rsconnect/
+
+# Large spatial data — raw downloads and intermediate files
+data/input/
+data/raw/
+data/clipped/
