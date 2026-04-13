@@ -2,7 +2,7 @@
 
 Calculates annual woodland cover (hectares) within the West of England LEP boundary — including North Somerset — using National Forest Inventory (NFI) data from the Forestry Commission.
 
-A separate script processes [Trees Outside Woodland](https://environment.data.gov.uk/dataset/9c41b3c6-2453-44f6-9900-e7821f1a1072) (TOW) data, which has only been published for one year (2025) and is not amenable to time series analysis.
+A separate script processes [Trees Outside Woodland](https://environment.data.gov.uk/dataset/9c41b3c6-2453-44f6-9900-e7821f1a1072) (TOW) data, which has only been published for one year (2025) and so is not suitable for time series analysis.
 
 ## Overview
 
